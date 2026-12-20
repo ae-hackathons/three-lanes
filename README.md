@@ -1,6 +1,6 @@
 # Three Lanes and the 4/3 conjecture
 
-[Interactive experiment](https://ae-hackathons.github.io/three-lanes/) · [Five-page paper](paper.pdf) · [Verification record](INDAGO.md)
+[Interactive experiment](https://ae-hackathons.github.io/three-lanes/) · [Ten-page paper](paper.pdf) · [Verification record](INDAGO.md)
 
 How much can you shorten a road before the traveling salesman finds a cheaper tour? For 15 cities, try cutting the middle shortcut from 6 to 2. The best tour still costs 22. At 1.75 the optimum drops.
 
@@ -10,26 +10,36 @@ For the three-chain fractional solution studied by Benoit and Boyd (2008) and [Z
 
 [Cook, Hougardy and Petrich](https://arxiv.org/abs/2603.12995) studied which LP extreme points are worst. Here we fix one such point and vary the metric. The general metric traveling salesman 4/3 conjecture remains open. This is a research preprint. Priority and independent peer review are unconfirmed.
 
+## Revision 2 · Attempting the full conjecture
+
+**The unrestricted bound is still open.** The second half of the paper develops three steps.
+
+1. [Ports.lean](Ports.lean) verifies a reduction valid at every size. It transfers cut feasibility, cost and existence of an affordable spanning walk between the original input and a fixed bipartite template. The reduction preserves a strict violation if one exists.
+2. [Switches.lean](Switches.lean) proves the weighted contact-graph partition criterion. Section 6 applies it to merging circuits in square solutions. In particular it yields 4/3 for half-weight squares whose contracted graph is simple and 3-vertex-connected.
+3. [RingBound.lean](RingBound.lean) verifies numerical certificates for the sharp bound on an n-cell ring with m steps per rail. Its maximum tour/LP ratio at this LP solution is **1 + 1 / (2 + 4/m + n/(n−2))**. Support-only Hamiltonian cycles can approach twice LP cost under different pricing. Allowing revisits before shortcutting is essential to this approach.
+
+Some graph and walk arguments remain on paper. No full Lean proof of the conjecture or of all the graph constructions is claimed. For background see [Haddadan and Newman](https://arxiv.org/abs/1907.02120) and [Jin, Klein and Williamson](https://arxiv.org/abs/2211.04639).
+
 ## Reproduce
 
 Use Python 3.10+ with assertions enabled, no external packages.
 
 ```sh
 python3 verify.py
+python3 rings.py
 ```
 
-Expected totals are 60 plus 9 model tours, 912 plus 180 closing walks and two stretched examples. The solver uses integer distances and subset dynamic programming. The least common multiple of the row lengths is squared for the interior metric.
+The ring DP checks 198 exact optima including 66 instances at the sharp ratio. For the earlier three-chain experiment the expected totals are 60 plus 9 model tours, 912 plus 180 closing walks and two stretched examples. The solver uses integer distances and subset dynamic programming. The least common multiple of the row lengths is squared for the interior metric.
 
 For the formal lemmas install Lean with elan. The repository pins Lean and Mathlib 4.19.0. From this directory run
 
 ```sh
-lake update
 lake exe cache get
 lake build
-lake env lean -DwarningAsError=true Lanes.lean
+for f in Lanes Ports Switches RingBound; do lake env lean -DwarningAsError=true "$f.lean" || exit 1; done
 ```
 
-The six printed axiom lists should contain only propext, Classical.choice and Quot.sound. See Section 4 for the boundary between checked lemmas and paper proofs. Build the PDF with two passes of pdflatex on paper.tex.
+The printed axiom lists should contain only propext, Classical.choice and Quot.sound. See Sections 4 and 9 for the boundary between checked lemmas and paper proofs. Build the PDF with two passes of pdflatex on paper.tex.
 
 ## Browser experiment
 

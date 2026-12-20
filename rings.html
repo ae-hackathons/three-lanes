@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Square rings · Three Lanes</title><link rel="stylesheet" href="rings.css"></head>
+<body><main><nav><b>Math Hackathon &nbsp; / &nbsp; Tiago de Gaspari</b><div><a href="./">← Three Lanes</a><a href="paper.pdf#page=8">Ring proof</a><a href="https://github.com/ae-hackathons/three-lanes">Code</a></div></nav>
+<header><div><span class="label">Traveling salesman &nbsp; / &nbsp; Revision 2</span><h1>Square rings</h1></div><p>Can visiting cities twice save money? Raise the bridge price and watch the cheapest walk change. A metric tour can skip repeated stops.</p></header>
+<section>
+<div class="row"><small id="cities"></small><small id="verdict" aria-live="polite"></small></div>
+<div class="lab"><div><svg id="ring" viewBox="-208 -208 416 416" role="img" aria-label="Ring of paired rails with orange bridges and green routes"></svg><p class="note" id="key"></p></div>
+<div>
+<label for="n">Cells <span id="nv"></span></label><input id="n" type="range" min="3" max="24" value="6">
+<label for="m">Steps per rail <span id="mv"></span></label><input id="m" type="range" min="2" max="32" value="4">
+<label for="premium">Bridge price <span id="pv"></span></label><input id="premium" type="range" min="0" max="300" value="100">
+<p class="note">Each green rail step costs 1. Each short rung costs 2. Orange bridges connect neighboring cells. Dim lines are unused.</p>
+<button id="tie">Find the worst ratio</button>
+</div></div>
+<div class="metrics"><div class="metric"><small>LP optimum</small><div class="number" id="lp"></div></div><div class="metric"><small>Best tour</small><div class="number" id="opt"></div></div><div class="metric"><small>Tour / LP</small><div class="number" id="ratio"></div></div></div>
+<p id="status"></p><p class="note">Costs are rounded for display. The formula uses the exact minimum of two walk costs from the paper. The diagram shows the expanded walk on the roads.</p></section>
+<article><div><span class="label">The sharp bound</span><h2>Where the two costs meet</h2><p>For n cells and m steps per rail the largest ratio with this fractional solution is <b>1 + 1 / (2 + 4/m + n/(n−2))</b>. It approaches 4/3 when both parameters grow.</p></div>
+<div><span class="label">The open step</span><h2>Beyond a single ring</h2><p>We can encode any instance with a network of squares. Its connections can be much more complicated than a ring. We still need a way to find a cheap walk for every network. <a href="paper.pdf#page=6">Read the reduction.</a></p></div></article>
+<footer><a href="https://github.com/ae-hackathons/three-lanes/blob/main/INDAGO.md">Verification record</a><span>AI-assisted preprint · December 2026</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), write=(id,v)=>el(id).textContent=v, fmt=x=>+x.toFixed(3);
+function render(){
+const n=+el('n').value,m=+el('m').value,p=+el('premium').value;
+const w=n*m/(n-2)*p/100, lp=n*(2*m+4+w), once=n*(3*m+4+w), both=n*(2*m+4)+2*(n-1)*w, opt=Math.min(once,both);
+write('cities',2*n*(m+1)+' cities');write('nv',n);write('mv',m);write('pv',fmt(w+2));
+write('lp',fmt(lp));write('opt',fmt(opt));write('ratio',(opt/lp).toFixed(5));
+write('verdict',p===100?'Tie · maximum ratio':p<100?'Two crossings per used boundary':'One crossing per boundary');
+write('status','Open ring costs '+fmt(both)+'. Repeated visits cost '+fmt(once)+'. The worst ratio here is '+(1+1/(2+4/m+n/(n-2))).toFixed(5)+'.');
+const odd=p>100;
+write('key',odd?'Follow the inner rail through every cell. Double lines show out-and-back trips along each outer rail, skipping one step.':'Omit the top bridge pair. Follow both tracks around the opened ring and use the two end rungs to turn around.');
+let g='', step=2*Math.PI/n, pos=(r,t)=>[r*Math.sin(t*step),-r*Math.cos(t*step)].join(' ');
+function segment(a,b,on,color='#d9f58a'){
+g+='<path d="M '+a+' L '+b+'" stroke="'+(on?color:'#43645d')+'" stroke-width="'+(on?3:1.4)+'" fill="none"/>'}
+for(let i=0;i<n;i++){
+ const start=i+.115,end=i+.885,f=j=>start+(end-start)*j/m;
+ for(const r of [125,185]){
+  segment(pos(r,i-.115),pos(r,start),odd?r===185:i!==0,'#ff9262');
+  for(let j=0;j<m;j++){
+   const doubled=odd&&r===185,used=!doubled||j!==Math.floor(m/2);
+   if(doubled&&used)for(const k of [-3,3])segment(pos(r+k,f(j)),pos(r+k,f(j+1)),true);
+   else segment(pos(r,f(j)),pos(r,f(j+1)),used)
+  }
+ }
+ for(const t of [start,end])segment(pos(125,t),pos(185,t),odd||t===.115||t===n-1+.885)
+}
+for(let i=0;i<n;i++)for(let j=0;j<=m;j++)for(const r of [125,185]){
+ const [x,y]=pos(r,i+.115+.77*j/m).split(' ');
+ g+='<circle cx="'+x+'" cy="'+y+'" r="'+(j===0||j===m?4:Math.min(3,200/(n*m)))+'" fill="#fff9e9"/>'
+}
+el('ring').innerHTML=g+'<text y="0" fill="#fff9e9" font-family="Georgia" font-size="38" text-anchor="middle">'+(opt/lp).toFixed(4)+'</text><text y="26" fill="#d9f58a" font-size="12" text-anchor="middle">TOUR / LP</text>'
+}
+for(const input of document.querySelectorAll('input'))input.oninput=render;
+el('tie').onclick=()=>{el('premium').value=100;render()};render()
+</script></body></html>

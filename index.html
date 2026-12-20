@@ -7,7 +7,7 @@ h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(48px,7vw,90px)/1.05 Georgia;letter-s
 @media(max-width:750px){main{padding:15px 4%}section{padding:18px 14px}article,.metrics{grid-template-columns:1fr 1fr;gap:16px}article{display:block}article div+div{margin-top:26px}.control{grid-column:1/-1}.metric{padding-left:10px}header{padding:20px 0}.tabs button{padding:7px 11px}.number{font-size:33px}small{font-size:10px}nav a{margin:0 14px 0 0}svg{margin:14px auto}}
 </style></head>
 <body><main>
-<nav><b>Math Hackathon &nbsp; / &nbsp; Tiago de Gaspari</b><div><a href="paper.pdf">Read the paper</a><a href="https://github.com/ae-hackathons/three-lanes">Code &amp; Lean</a></div></nav>
+<nav><b>Math Hackathon &nbsp; / &nbsp; Tiago de Gaspari</b><div><a href="rings.html">New · Square rings ↗</a><a href="paper.pdf">Read the paper</a><a href="https://github.com/ae-hackathons/three-lanes">Code &amp; Lean</a></div></nav>
 <header><div><span class="label">Traveling salesman &nbsp; / &nbsp; 4⁄3 conjecture</span><h1>Three Lanes</h1></div>
 <p>How cheap can a shortcut get before it changes the best tour? Pick a city in each of the top two rows, then lower the orange price.</p></header>
 <section>
@@ -23,7 +23,7 @@ h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(48px,7vw,90px)/1.05 Georgia;letter-s
 </div>
 <p id="status" aria-live="polite"></p>
 </section>
-<article><div><span class="label">01 &nbsp; The open problem</span><h2>How far off can the estimate be?</h2>
+<aside style="margin:22px 0;padding:20px;background:#e0ead2;border-radius:16px"><b>Revision 2 · Beyond the three rows</b><p>We proved the exact worst ratio for rings of squares. <a href="rings.html">Raise the bridge price</a> to see when visiting a city twice saves money. The full conjecture remains open.</p></aside><article><div><span class="label">01 &nbsp; The open problem</span><h2>How far off can the estimate be?</h2>
 <p>A salesperson must visit every city and return home. A linear program (LP) gives a lower bound by allowing fractions of roads. Can the cheapest tour ever cost more than 4⁄3 of the best fractional plan in a metric?</p>
 <p>This example costs 22 versus 18 at the threshold. Extending all three rows equally makes the ratio approach 4⁄3. The general conjecture remains open.</p></div>
 <div><span class="label">02 &nbsp; Our result</span><h2>Every shortcut has a floor.</h2>

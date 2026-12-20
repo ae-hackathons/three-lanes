@@ -17,7 +17,7 @@
 {\Large Which distances keep a traveling salesman instance extremal?}\\[7pt]
 Tiago de Gaspari \quad $\cdot$ \quad AI-assisted with OpenAI Codex
 \end{center}
-\textbf{Question.} How much can we change the distances in a classical hard instance of metric TSP without reducing its integrality ratio? For a fixed three-chain fractional solution we characterize every extremal metric up to scaling. Their affine dimension grows quadratically for balanced chains. We also prove a stability estimate with optimal order in the longest chain. The unrestricted $4/3$ conjecture remains open.
+\textbf{Question.} How much can we change the distances in a classical hard instance of metric TSP without reducing its integrality ratio? For a fixed three-chain fractional solution we characterize every extremal metric up to scaling. Their affine dimension grows quadratically for balanced chains. We also prove a stability estimate with optimal order in the longest chain. Sections 5--9 give a general reduction and an exact ring bound. The full conjecture remains open.
 
 \begin{center}
 \begin{tikzpicture}[x=1.14cm,y=.72cm]
@@ -138,4 +138,120 @@ The proofs above are self-contained. \texttt{Lanes.lean} checks the finite-sum r
 [2] X. Zhong. Lower bounds on the integrality ratio of the subtour LP for the traveling salesman problem. \emph{Discrete Applied Mathematics} 365 (2025), 109--129. \href{https://doi.org/10.1016/j.dam.2024.12.029}{Published article}. See also \href{https://arxiv.org/abs/2102.04765}{preprint}, Sections 6--7. Our $m_i$ count steps, one more than the respective inner vertex counts there.
 
 [3] W. Cook, S. Hougardy and M. Petrich. \href{https://arxiv.org/abs/2603.12995}{Extending exact integrality gap computations for the metric TSP}. arXiv:2603.12995, 2026.
+
+\newpage
+\section*{5 \quad A reduction for every number of cities}
+\normalsize
+\textbf{Revision 2.} We now drop the three-chain hypothesis. This part gives an equivalent test of the full conjecture, a class where a switching argument proves the bound, a precise obstruction to that argument, and a sharp result on rings. It does not prove the full conjecture. Reductions to cyclic points are classical [4]. Our purpose is to make an explicit fixed template and its failure modes checkable.
+
+\begin{theorem}\label{ports}
+Fix $n\ge3$. A violation of $\OPT\le\alpha\LP$ for some $n$-city metric transfers to a violation on $2n^2$ ports with a feasible vector supported on the bipartite template below. Conversely, for costs pulled back from the original cities and the degree normalization below, every violation against that vector projects to a violation on the original cities.
+\end{theorem}
+\textbf{Construction.} Use two ports $P_{ij},Q_{ij}$ for each ordered pair, including $i=j$. Fix a cyclic permutation $R$ of the labels. Set $z_{ij}=x_{ij}/2$ where $x$ is a feasible original LP vector with zero diagonal. Thus $z$ is symmetric with entries in $[0,1/2]$ and each row sums to one. Use the following weights for every $i,j$:
+\[
+ Q_{ij}P_{i,Rj}:1,\qquad P_{ij}Q_{ij}:1-z_{ij},\qquad P_{ij}Q_{ji}:z_{ij}.
+\]
+The last term is zero on the diagonal. Degrees are two and the positive support has maximum degree three. For $i\ne j$ the last two types for $ij$ and $ji$ make a square when $z_{ij}>0$. Each diagonal pair just lengthens a unit path.
+
+\textbf{Cut proof.} A cut constant on each row of ports has exactly the corresponding base cut value. Otherwise write the two colors as bits $p_{ij},q_{ij}$. Charge to position $ij$ its three displayed contributions to the cut. Fix a row $i$. For each $j$ group the charge of $ij$ with that of $ji$, counting the diagonal once. These groups are disjoint. A change from $p_{ij}$ to $p_{i,Rj}$ costs at least one in its group. Indeed a crossing unit suffices. Otherwise the internal edge crosses, and the other three edges of the square form an alternative path with minimum weight $z_{ij}$. On the diagonal the internal weight alone suffices. If row $i$ has nonconstant $P$ bits there are at least two changes. If its $P$ bits agree but a $Q$ differs, both the unit and the internal edge there cross, so the same group pays at least two. This proves cut equivalence.
+
+\textbf{Costs.} Give any two ports distance $d_{ik}$ for first labels $i,k$. The LP vector costs $\sum_{ij} z_{ij}d_{ij}=d\cdot x$. Closed spanning walks project without cost change and lift by visiting all copies at each stop for free. Repeated cities can be shortcut. Hence violations against the candidate vector are equivalent. For the forward implication choose an optimal $x$. For the reverse, original optimal cost is at most $d\cdot x$ (assume $\alpha\ge0$). For strict metrics add the same small positive amount to every off-diagonal port distance. This adds $2n^2$ times that amount to both a Hamiltonian optimum and the candidate LP cost, preserving a strict violation for small enough perturbations.
+
+\newpage
+\section*{6 \quad Exactly when merging cycles suffices}
+Consider any feasible solution consisting of disjoint squares with alternating weights $z_e,1-z_e$ strictly between zero and one, connected by unit paths pairing all corners. Each corner ends one path. A \emph{switch tour} takes every path once and one of the two opposite-edge matchings at each square. Require one connected circuit. This restriction matters even for Theorem~\ref{ports}.
+
+\begin{theorem}\label{switch}
+A switch tour costs at most $4/3$ of this vector for every metric if and only if the following test holds. Choose either matching at each square as the starting state. The paths and matchings give disjoint circuits. Partition the circuits into $p$ nonempty blocks. Let $F$ consist of the squares whose two chosen edges lie in different blocks, and let $u_e$ be the LP weight of each edge of the \emph{other} matching. For every starting state and partition require
+\[
+                  \frac43\sum_{e\in F}u_e\ \ge\ p-1 .
+\]
+For a given cost vector, checking the partitions of one cheapest starting state suffices for the upper bound.
+\end{theorem}
+\textbf{Proof.} Choose the cheaper matching at every square. Let $B$ be the resulting total cost including the unit paths and $d_e\ge0$ the cost increase on switching. The LP vector costs $B+\sum_e u_e d_e$. Build a contact multigraph with circuits as vertices and a contact for each square between the circuits carrying its two chosen edges. Loops are allowed. Switching a contact between two distinct current circuits splices them into one, since removing the two matched edges opens two paths and both replacement edges go between them. Thus every spanning tree gives a switch tour. Conversely any successful set of changes must connect the initial circuits. Its cost increase is at least the minimum spanning tree cost.
+
+Here is the needed weighted tree argument. At any stage with $p>1$ current circuits subtract the smallest live price $t$ from all contacts between different circuits and merge across a cheapest one. The budget $\sum_{\rm live}(4/3)u_e d_e$ falls by at least $(p-1)t$, including discarded contacts. The recursive tree uses $p-2$ further contacts, so restoring original prices and paying the chosen contact adds precisely $(p-1)t$. This proves the bound by induction. Starting costs are nonnegative, giving the claimed ratio.
+
+Conversely take any failing partition. Make distances zero within a block and one across blocks. The vector costs $2\sum_{F}u_e$. A switch tour needs at least $p-1$ switches between blocks, each costing two. The strict separation persists under a small uniform off-diagonal perturbation. This disproves only the restricted guarantee.
+
+\textbf{Corollary.} With half-weight squares it suffices that the graph obtained by contracting squares to nodes and paths to edges is simple and 3-vertex-connected. Each circuit projects to a closed trail containing at least three distinct nodes. A nontrivial block must meet at least three mixed squares. Otherwise removing at most two mixed nodes disconnects surviving nodes in the block from surviving nodes outside it. Counting incidences gives $2|F|\ge3p$ for $p>1$.
+
+\newpage
+\section*{7 \quad A sharp answer beyond the switching test}
+Arrange $n\ge3$ cells in a circle. A cell has two disjoint rails, each an $m$-step path with $m\ge2$. At each end a rung joins the two rail endpoints. Two bridges go straight across each boundary, from each right endpoint to the next left endpoint on the same track. A boundary square consists of its two bridges and the rungs on either side. Let $X$ put one on rail steps and half on each square edge. There are $2n(m+1)$ cities.
+
+\begin{center}
+\begin{tikzpicture}[x=.63cm,y=.72cm]
+\foreach \j in {0,1,2}{
+ \pgfmathsetmacro{\lft}{6*\j}
+ \foreach \y in {0,1.6}{
+  \draw[very thick,pine] (\lft,\y)--(\lft+4,\y);
+  \foreach \i in {0,...,4}\fill[pine] (\lft+\i,\y) circle(2.5pt);}
+ \foreach \x in {0,4}\draw[thick,dashed] (\lft+\x,0)--(\lft+\x,1.6);}
+\foreach \y in {0,1.6}{
+ \foreach \x in {-2,4,10,16}\draw[orange!85!black,line width=1.4pt] (\x,\y)--(\x+2,\y);}
+\node at (2,-.6) {rail};
+\node at (5,2.2) {bridge};
+\node at (7,.8) {rung};
+\end{tikzpicture}\\
+\small Three consecutive cells. The outer connections continue around the ring.
+\end{center}
+$X$ has degree two. A cut crossing one rail step must split a square unless all squares are monochrome, in which case rail crossings come in pairs or more. With no rail crossing, splitting just one square is impossible because the remaining squares link its four corners to a common color. Each split square contributes at least one. Thus $X$ is feasible.
+
+\begin{theorem}\label{ring}
+Over metrics with $X$ optimal the largest ratio is exactly
+\[
+                  1+\frac{1}{2+4/m+n/(n-2)} .
+\]
+This is below $4/3$ and approaches it as both parameters grow.
+\end{theorem}
+
+\textbf{Upper bound.} Divide total costs by $n$. Let $s,a,b$ be mean costs of a whole rail, a rung and a bridge respectively, averaging over $2n$ objects of each kind. The fractional cost per cell is $D=2s+a+b$. Write $g=\OPT/n-D$. Three spanning walks give
+\[
+ g\le (1-2/n)(b-a),\quad g\le s+a-2s/m,\quad
+ g\le s+(a-2s/m)/2.
+\]
+First, omit a uniformly chosen bridge pair and use both rungs there, following both tracks around the opened ring. Second, pick a fair track for the entire ring and use just its bridges. In each cell take both rungs, traverse the opposite rail once and make two out-and-back excursions on the chosen rail, omitting a uniformly chosen step. Third, choose the bridge track independently at each boundary. Equal tracks at a cell use the second rule. For unequal tracks choose a fair end for a single rung, traverse one rail once and the other out and back. All choices join the incoming and outgoing endpoints and visit every city. The conditional same-track event has probability half, and both tracks are symmetric.
+
+Put $h=2/m$. Weight the second and third inequalities by $1-h$ and $2h$ to get $(1+h)g\le s+a$. Twice this plus the first rearranged as $ng/(n-2)\le b-a$ proves the bound.
+
+\newpage
+\section*{8 \quad Matching metric and the cost of forbidding repeats}
+Use the support shortest-path metric with rail steps priced at one, rungs at two and bridges at $2+w$, where $w=nm/(n-2)$. The listed weights are attained. A path bypassing a bridge must still use a bridge to change cells, and changing tracks requires a rung.
+
+\textbf{LP certificate.} Expand LP edges along shortest paths. Every cut retains capacity at least two. Any two steps of the same rail have combined load at least two by cutting the intervening vertices. Summing over pairs gives load at least $m$ per rail. Cutting out each entire rail in turn gives total square load at least $2n$. Cutting out each cell gives total bridge load at least $n$. The LP cost is therefore at least $n(2m+4+w)$, attained by $X$.
+
+\textbf{Tour certificate.} Expand a tour into a connected even spanning multigraph. The bridge counts at consecutive boundaries have the same parity by the cell cut. Each rail has constant step parity by its internal degrees. An even rail has at most one missing step by the interval cuts, so costs at least $2m-2\ge m$. An odd rail costs at least $m$.
+
+\emph{Even boundaries.} At most one boundary can be unused by connectivity. With none missing the cost is at least $2nm+2n(2+w)$. With one missing, its two adjacent rungs would together cost four if present. Each absent rung forces both incident rails to be entirely doubled or more, since a missing step would isolate an end piece. Their extra cost covers the absent rung. The two sides involve distinct rails. Thus the cost is at least
+\[
+ 2nm+4+2(n-1)(2+w)=n(3m+4+w).
+\]
+
+\emph{Odd boundaries.} In every cell exactly one rail is even by parity at the two left endpoints together. Allocate one cost unit to each end of every bridge traversal, leaving the premium $w$ per bridge. Each cell receives at least two endpoint units. If the even rail has no gap, rail cost is at least $3m$. There must also be a rung or an end with at least three bridge incidences. Otherwise both single bridges meet the odd rail and the even rail is disconnected. This gives at least $3m+4$ per cell before premiums.
+
+If the even rail has a gap, rail cost is at least $3m-2$. At each end the corresponding piece of the even rail needs a positive even number of external incidences. Thus at each end there is a rung or at least three bridge incidences. This supplies at least six units including the two baseline endpoint units. Adding premiums gives $n(3m+4+w)$ again. The first walk on page 8 attains this value, proving Theorem~\ref{ring}.
+
+\textbf{Why a Hamiltonian support proof fails.} Every Hamiltonian cycle confined to support must use all rail steps because $m\ge2$. It then uses one matching per square and needs bridges at least $n-1$ times in pairs. With $w$ taken arbitrarily large, its best ratio tends to $2(n-1)/n$. In contrast the metric tour can shortcut a spanning walk that revisits rail vertices. Even the full reduction in Section 5 has a similar obstruction. Choosing internal matchings starts with one circuit per city, but the alternative weights sum to only $n/2$, insufficient in Section 6 for $n>3$.
+
+\newpage
+\section*{9 \quad What remains and how to check the results}
+\textbf{The remaining obstacle.} Theorem~\ref{ports} preserves any strict counterexample but leaves general square weights. Theorem~\ref{switch} explains exactly why insisting on one matching per square fails. Theorem~\ref{ring} uses revisits to overcome that failure for a particular topology. An affordable walk construction for general port instances is still missing. A failed switch test is never by itself a counterexample to the metric conjecture.
+
+\textbf{Related work.} Cyclic fundamental classes and gluing are discussed in [4]. There is an existing $4/3$ bound for half-integral cycle cut instances [5]. Our sharp ring calculation uses the particular graph in Section 7. It supplies a matching metric and finite-size formula. The circuit test is a specialization of fractional spanning-tree packing, with an elementary price argument included above. Our presentation makes no claim that all these observations are new.
+
+\textbf{Lean 4.19.0.} These are the exact scopes of the new modules.
+\begin{itemize}
+\item \texttt{Ports.lean} proves degree identities, cut equivalence for all bit assignments, cost preservation, both directions of closed spanning walk affordability, and equivalence of violation predicates at an arbitrary factor. The cyclic permutation is a parameter with a one-orbit hypothesis. Costs on ports are pulled back. The usual shortcut argument, perturbation to strict metrics and choice of an optimal vector are on paper.
+\item \texttt{Switches.lean} proves the finite partition criterion for a sequence of distinct-component merges at arbitrary nonnegative prices, in both directions, and the $4/3$ budget implication. Splicing the physical circuits, interpreting a failing partition as a metric obstruction and the connectivity corollary are on paper.
+\item \texttt{RingBound.lean} proves the envelope from all three cost inequalities, the strict bound, the rail load lemma, LP aggregation, local integer estimates, parity-case total cost certificates and the sharp ratio identity. The walk constructions, connectivity, parity hypotheses and derivation of the input inequalities remain paper arguments.
+\end{itemize}
+
+\textbf{Independent computation.} Run \texttt{python3 rings.py}. For $3\le n\le13$ and $m\in\{2,3,4,7,11,32\}$ the program minimizes expanded walk cost at the indicated bridge price and one scaled unit above and below it. All 198 exact optima match the cheaper of the two explicit walks. It scales prices by $n-2$ and uses only integers. A minimum walk never needs more than two copies of an edge, since removing two from three or more preserves parity and connectivity. A rail therefore has three relevant states: single, doubled, or doubled with one gap. Gap position affects neither endpoint parity nor connectivity between endpoints. The dynamic program retains boundary multiplicities and the connected partition of the four exposed ports, discards sealed components, and closes the ring only with one connected component.
+
+\textbf{Additional references}
+
+[4] A. Haddadan and A. Newman. \href{https://arxiv.org/abs/1907.02120}{Towards Improving Christofides Algorithm on Fundamental Classes by Gluing Convex Combinations of Tours}. See Section 1.1.
+
+[5] B. Jin, N. Klein and D. P. Williamson. \href{https://arxiv.org/abs/2211.04639}{A 4/3-Approximation Algorithm for Half-Integral Cycle Cut Instances of the TSP}.
 \end{document}

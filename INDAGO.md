@@ -1,10 +1,12 @@
-# Three Lanes · local verification
+# Three Lanes · revision 2 · local verification
 
-The [submission ZIP](indago.zip) was tested locally with the [Indago source at 5411ece](https://github.com/ae-hackathons/indago/tree/5411ece1c63b38e4ed3aba070a323145e93eec06). Hosted review has not run.
+The [submission ZIP](indago.zip) was tested locally with [Indago at 5411ece](https://github.com/ae-hackathons/indago/tree/5411ece1c63b38e4ed3aba070a323145e93eec06). Hosted review has not run. The general 4/3 conjecture remains open.
 
-- Intake selected paper.tex and source_problem.md, one Lean project and one verifier. No open intake questions or unplaced files remained.
-- Lean and Mathlib 4.19.0 compiled Lanes.lean. Indago’s Check.lean replayed one module with 16 theorem declarations including generated declarations. Zero kernel errors, rejections or nonstandard axioms. See the [summary](kernel-summary.json).
-- The six named axiom audits cover row rigidity, the cross-walk cost implication, equality of the total bound, parity summation, support error and interior slack. All use only standard axioms. The full graph theorem is proved in the paper. The checker does not establish correspondence to that theorem or research priority.
-- The standalone Python tests reproduced 71 exact tour values and 1,092 walk certificates. The JavaScript tests checked 125 interactive settings.
+- Intake selected paper.tex, source_problem.md, one Lean project with four modules and two Python verifiers. No open intake questions or unplaced files remained.
+- Lean and Mathlib 4.19.0 compiled the project. Indago’s Check.lean replayed **57 theorem declarations** including generated declarations. Zero kernel errors, rejections or nonstandard axioms. See the [summary](kernel-summary.json).
+- [Ports](Ports.lean) proves cut and violation equivalence under the stated normalization. [Switches](Switches.lean) proves the contact graph criterion for merge sequences. [RingBound](RingBound.lean) proves the upper and lower numerical certificates given the structural hypotheses. [Lanes](Lanes.lean) covers inequalities in the earlier three-chain proof.
+- The 198 integer DP checks in rings.py include 66 matching worst-case examples. The original experiment checked 71 optimal tour values, 1,092 walk certificates and 125 browser settings.
 
-ZIP SHA-256 is `bbb1c080d8ef7b7cd3fa233cbfdf3129b783a84adc2a855e9ca74f014b1f1b3e`.
+Sections 4 and 9 of the [paper](paper.pdf) distinguish formal lemmas from the arguments on paper, including graph constructions and their interpretation. Kernel replay establishes neither correspondence to the paper nor research priority. See the [previous revision](https://github.com/ae-hackathons/three-lanes/tree/408aa29) for the original experiment.
+
+ZIP SHA-256 is `7762721aa84e9d49fba57e2cc9cedc95ff3990240122a9076cf9b7edc63b160c`.
