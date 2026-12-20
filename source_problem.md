@@ -5,3 +5,5 @@ The unrestricted conjecture asks whether every finite metric has a tour costing 
 See Zhong, sections 6 and 7, https://arxiv.org/abs/2102.04765 and Cook, Hougardy and Petrich, https://arxiv.org/abs/2603.12995.
 
 Revision 2 also attempts the unrestricted bound through a bipartite expansion. It asks when merging circuits suffices, proves an obstruction to this restricted method, and treats a second infinite family of square rings. The exact finite formula concerns that family alone.
+
+Revision 3 addresses arbitrary half-weight square points and gives a sufficient certificate for unequal weights. The 36-city example refutes the universal applicability of that certificate alone.

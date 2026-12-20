@@ -17,7 +17,7 @@
 {\Large Which distances keep a traveling salesman instance extremal?}\\[7pt]
 Tiago de Gaspari \quad $\cdot$ \quad AI-assisted with OpenAI Codex
 \end{center}
-\textbf{Question.} How much can we change the distances in a classical hard instance of metric TSP without reducing its integrality ratio? For a fixed three-chain fractional solution we characterize every extremal metric up to scaling. Their affine dimension grows quadratically for balanced chains. We also prove a stability estimate with optimal order in the longest chain. Sections 5--9 give a general reduction and an exact ring bound. The full conjecture remains open.
+\textbf{Question.} How much can we change the distances in a classical hard instance of metric TSP without reducing its integrality ratio? For a fixed three-chain fractional solution we characterize every extremal metric up to scaling. Their affine dimension grows quadratically for balanced chains. We also prove a stability estimate with optimal order in the longest chain. Sections 10--13 extend the bound to half-weight square networks. The full conjecture remains open.
 
 \begin{center}
 \begin{tikzpicture}[x=1.14cm,y=.72cm]
@@ -254,4 +254,80 @@ If the even rail has a gap, rail cost is at least $3m-2$. At each end the corres
 [4] A. Haddadan and A. Newman. \href{https://arxiv.org/abs/1907.02120}{Towards Improving Christofides Algorithm on Fundamental Classes by Gluing Convex Combinations of Tours}. See Section 1.1.
 
 [5] B. Jin, N. Klein and D. P. Williamson. \href{https://arxiv.org/abs/2211.04639}{A 4/3-Approximation Algorithm for Half-Integral Cycle Cut Instances of the TSP}.
+
+\newpage
+\section*{10 \quad Beyond rings: half-weight square networks}
+\textbf{Revision 3.} We use the square model of Section 6. Allow arbitrary wiring, positive numbers of steps on unit paths, and arbitrary metric costs. The following is the main claim of this unrefereed extension.
+\begin{theorem}\label{network}
+If a feasible vector consists of disjoint half-weight squares and unit paths pairing their corners, a tour of cost at most $4/3$ of the vector exists.
+\end{theorem}
+This concerns square points, a special case of half-integral points. We prove a weighted certificate implying the result.
+
+On each square $e$ choose a cheaper opposite pair $A$ (ties arbitrary), calling the other pair $B$. Write $A_e,B_e$ for their total prices and $\Delta_e=B_e-A_e$. Suppose each $B$ edge has LP weight $z_e\in(0,1)$ and each $A$ edge weight $1-z_e$. If $U$ is the total unit-path cost, put $D=U+\sum_e A_e$. The vector costs $D+\sum_e z_e\Delta_e$.
+
+Take the circuits consisting of the unit paths and all $A$ pairs. Form their contact multigraph $K$ from Section 6. Each square joins the circuits carrying its two $A$ edges, possibly the same circuit. Any nontrivial cut of circuits has LP capacity twice the sum of the crossing $z_e$. Thus $K$ is connected with no bridge. If it has one vertex we already have a tour costing $D$. Otherwise discard loops and greedily delete contacts preserving connectivity and absence of bridges. In the resulting minimal spanning graph $H$, each edge belongs to a two-edge cut, since deleting it creates a bridge. Fix any spanning tree $T$ of $H$ and write $W(J)=\sum_{e\in J}\Delta_e$.
+
+\begin{theorem}\label{weighted}
+There is a spanning closed walk of cost at most
+\[
+                  \frac{4D+W(H)+W(T)}3 .
+\]
+Thus $W(H)+W(T)\le4\sum_e z_e\Delta_e$ suffices for $4/3$ on this vector. For half weights this holds since $T\subseteq H$ and all differences are nonnegative.
+\end{theorem}
+Each retained contact has one site on each incident circuit, namely the corresponding $A$ edge. Call the paths between successive sites on a circuit gaps. They include discarded contacts' $A$ edges as ordinary path edges. Each circuit has at least two sites since $H$ is bridgeless. The plan is to double each gap with probability $1/3$. We will coordinate which endpoints receive extra traversals to keep every circuit connected, even when the squares are twisted.
+
+\newpage
+\section*{11 \quad Coordinating the endpoint choices}
+Build a cubic multigraph on the sites. Each gap joins successive sites, and each retained contact joins its two sites. Two sites on a circuit give parallel gap edges. Gap edges lie on cycles. Deleting any contact leaves the auxiliary graph connected because contracting the gap cycles then gives $H$ minus one edge.
+
+\textbf{Starting distribution.} By Edmonds' perfect matching polytope theorem [6], the all-$1/3$ vector is a convex combination of perfect matchings. Indeed degrees sum to one at each site, and every odd cut has odd size by cubicity and size at least three by bridgelessness. Parallel weights can be combined and then split in their original proportions. The combination can be chosen rational by linear algebra over the rationals, hence realized as a finite uniform list with repetitions. We impose no bound of six on the list length.
+
+Double precisely the matched gaps. A matched contact is off. Every other contact is active and each of its sites has exactly one doubled gap adjacent to it. Label the two $B$ edges 0 and 1, with each site's endpoints named by the incident $B$ edge. The endpoint touching the doubled gap is preferred. Thus each site has three equally frequent flags: off, 0, 1. The two sites agree about activation. The active sites of each circuit come in pairs, the ends of doubled gaps. Hence on any two-edge cut both contacts are active or both are off, by summing active degrees on one side.
+
+\textbf{Reserve forest.} Choose an inclusion-maximal set $R$ of contacts such that no two members form a two-edge cut. Every $e\notin R$ has a partner $f\in R$ forming such a cut, by maximality. Every $f\in R$ also has a partner outside $R$, by minimality of $H$. Thus every reserve edge is alone across some cut of the reserve subgraph. It is a forest. Root each tree and assign each reserve edge to its child. No vertex owns two.
+
+\textbf{Alignment.} For each $e\notin R$ in turn, take its cut $\{e,f\}$ as above. Permute the list indices on one entire side of this cut, using the same permutation for all circuits there. Choose the permutation to align all three flags at the two sites of $e$, possible by equal frequencies. All choices remain consistent internally on each side. The only other crossing edge $f$ remains consistent about activation because on each side its prior activation always agreed with that of $e$. Hence the samples are still valid matchings. Every earlier alignment is preserved because $f$ is reserved. Single-site marginal frequencies stay unchanged.
+
+\textbf{Consequence.} Each active nonreserve contact takes the preferred $B$ edge at both ends. An active reserve contact takes the preference of its nonowner. At worst its owner disagrees. Each circuit disagrees at most once per sample. For every retained contact each particular $B$ edge is selected in this active step with unconditional probability $1/3$.
+
+
+\newpage
+\section*{12 \quad From a matching to a spanning walk}
+Use each gap once or twice as specified. Keep each site's $A$ edge once unless that site disagrees, in which case omit it. Take the selected $B$ edge at each active square. An off square initially retains its two $A$ edges.
+\begin{center}
+\begin{tabular}{lccc}
+Site & Adjacent gap loads & $A$ copies & Endpoint degrees\\ \hline
+Off & $1,1$ & 1 & $2,2$\\
+Agrees, preferred first & $2,1$ & 1 & $4,2$\\
+Disagrees, preferred first & $2,1$ & 0 & $2,2$
+\end{tabular}
+\end{center}
+Gap interiors have degree two or four. Removing at most one site edge from a circuit leaves its vertices connected. Current components therefore correspond to components of the active contacts on the circuits.
+
+\textbf{Joining.} While disconnected, choose a tree contact of $T$ between different components. Such a contact exists since $T$ spans. It is off, with its original two site edges still present, one in each component. Replace them by both $B$ edges. Removing one edge from a connected even component cannot disconnect it, since every cut has even size. The two components merge and degrees stay even. Continue until connected. The resulting multigraph admits a closed Euler walk. Shortcutting repetitions in the original metric cannot increase cost.
+
+\textbf{Cost.} Gaps cost $4/3$ of their baseline in expectation. A retained square costs at most $A_e$ plus the selected $B$ edge when active. When off it costs $A_e$ plus at most $\Delta_e$ if in $T$, and just $A_e$ otherwise. Its expected cost is at most
+\[
+ A_e+B_e/3+\mathbf1_{e\in T}\Delta_e/3
+ =\big(4A_e+\Delta_e+\mathbf1_{e\in T}\Delta_e\big)/3.
+\]
+Summing proves Theorem~\ref{weighted} by averaging, and hence Theorem~\ref{network}. This is a cost argument. Discarding a contact need not preserve an edge-by-edge congestion bound.
+
+\textbf{Mixed weights.} The certificate works if $z_e\ge1/2$ on $T$ and $z_e\ge1/4$ on $H\setminus T$, with no extra restriction on discarded squares. The total price test can allow smaller individual weights.
+
+\textbf{Connection to the full problem.} On the port construction choose the internal pairing of cost zero on each positive square. Its contact graph is the positive support of the original vector. Each $\Delta_e$ is twice the original distance and $z_e=x_e/2$. Writing $d(J)$ for original edge cost, our sufficient test becomes $d(H)+d(T)\le2d\cdot x$. This can fail even for an optimal vector.
+
+\newpage
+\section*{13 \quad A limit of the new cost test}
+Start with $K_4$ and replace each of its four vertices by the Petersen graph minus one vertex. Attach the three external edges bijectively to the neighbors of the deleted vertex. Use the attachment order in \texttt{networks.py}. This cubic graph has 36 vertices and 54 edges. The script checks connectivity after each of the 1,431 possible two-edge deletions. It also checks that the Petersen graph has no Hamiltonian cycle by testing complements of all perfect matchings.
+
+Take the unit-edge shortest-path metric and put $x=2/3$ on graph edges and zero elsewhere. Degrees are two, and all nontrivial cuts have at least three support edges. The cost is 36 and the degree equations and unit minimum distance certify LP optimality.
+
+In any connected bridgeless spanning subgraph $H$ every vertex has degree two or three. If all nine vertices in one replacement block had degree two, exactly two external edges would leave it by parity and connectivity. The internal edges would form a spanning path between two attachment vertices, since an internal cycle would be isolated. Restoring the deleted vertex would close a Hamiltonian cycle in the Petersen graph, impossible. Each block contributes at least one degree-three vertex, so $|E(H)|\ge38$. A tree costs 35. The cost test demands at most 72 but requires at least 73. This obstructs the test alone. It does not contradict the $4/3$ conjecture.
+
+\textbf{Verification boundary.} In \texttt{Align.lean}, \texttt{reserves} and \texttt{assign} establish the reserve construction and distinct owners. \texttt{synchronized} and \texttt{couple} prove the two-edge parity and simultaneous permutation claims assuming locally even balanced samples with consistent initial activation. \texttt{active\_degree} checks the active rule. \texttt{splice} proves that switching between separate even components strictly reduces the set of zero cuts. \texttt{gap\_fee}, \texttt{square\_fee} and \texttt{aggregate} check averaging, using the larger allowance $B_e$ when off for the square lemma. The stronger tree-sensitive accounting is on paper. We do not formalize Edmonds' theorem, the full translation between graphs and certificates, or the complete network theorem end to end.
+
+\textbf{Reproduction.} Run \texttt{python3 networks.py}. The 362 tests include all labeled simple bridgeless connected graphs on three to five vertices, all 64 bridge wirings of a six-edge theta graph with sampled site orders, parallel contacts, loops and twelve subdivided Petersen examples. The script checks the matching pools directly, performs the permutations and switches, and tests connectedness, degree parity and aggregate cost on 1,122 walks. The tests use generated nonnegative support prices. They do not establish priority or replace the proof.
+
+\textbf{References.} [6] J. Edmonds, Maximum matching and a polyhedron with 0,1-vertices, \emph{Journal of Research of the National Bureau of Standards B} 69B (1965), 125--130. For prior work see S. Boyd and A. Seb\H{o}, The salesman's improved tours for fundamental classes, and [4]. We make no claim of priority.
 \end{document}
