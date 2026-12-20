@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Lanes · The traveling salesman and the 4/3 conjecture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4eb;color:#103e36;font:17px/1.5 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:26px 5% 64px}nav,header,.row,.tabs,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}nav,footer{font-size:14px;padding-bottom:18px;border-bottom:1px solid #adb9ae}a{color:inherit;text-underline-offset:4px}nav a{margin-left:16px}.label,small{font: bold 12px/1.5 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(48px,7vw,90px)/1.05 Georgia;letter-spacing:-.055em}header{padding:36px 0 27px}header p{max-width:465px;font-size:18px}.label{color:#a73717}section{background:#0c3933;color:#fff9e9;border-radius:24px;padding:28px 32px}.tabs{justify-content:start;gap:8px}button{background:transparent;border:1px solid #86a49a;color:inherit;font:inherit;font-size:14px;padding:8px 14px;cursor:pointer;border-radius:30px}button:hover,button[aria-pressed=true]{color:#0c3933;background:#d9f58a}input{width:100%;accent-color:#ff9362;cursor:pointer}svg{display:block;width:100%;max-width:750px;margin:auto;overflow:visible}.city{cursor:pointer}.city:focus circle,.city:hover circle{stroke:white;stroke-width:4}.metrics{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:22px;padding:20px 0;border-block:1px solid #54736b}.number{font:42px Georgia;color:#d9f58a}.metric{border-left:1px solid #54736b;padding-left:24px}.note{font-size:14px;color:#d3dfda}#status{margin-top:16px}output{color:#ffab81;font-size:23px}article{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:42px 0}h2{font-size:38px;margin:7px 0 15px}p+p{margin-top:14px}footer{border-block:1px solid #adb9ae;padding:18px 0}#route{overflow-wrap:anywhere;margin-top:8px}
+@media(max-width:750px){main{padding:15px 4%}section{padding:18px 14px}article,.metrics{grid-template-columns:1fr 1fr;gap:16px}article{display:block}article div+div{margin-top:26px}.control{grid-column:1/-1}.metric{padding-left:10px}header{padding:20px 0}.tabs button{padding:7px 11px}.number{font-size:33px}small{font-size:10px}nav a{margin:0 14px 0 0}svg{margin:14px auto}}
+</style></head>
+<body><main>
+<nav><b>Math Hackathon &nbsp; / &nbsp; Tiago de Gaspari</b><div><a href="paper.pdf">Read the paper</a><a href="https://github.com/ae-hackathons/three-lanes">Code &amp; Lean</a></div></nav>
+<header><div><span class="label">Traveling salesman &nbsp; / &nbsp; 4⁄3 conjecture</span><h1>Three Lanes</h1></div>
+<p>How cheap can a shortcut get before it changes the best tour? Pick a city in each of the top two rows, then lower the orange price.</p></header>
+<section>
+<div class="row"><div class="tabs"><button aria-pressed="true" id="plan">Fractional plan</button><button aria-pressed="false" id="best">Best tour</button></div><button id="breakIt">Cross the threshold ↓</button></div>
+<svg id="graph" viewBox="0 0 660 260" aria-label="Fifteen cities in three rows"></svg>
+<p class="note" id="legend"></p>
+<p class="note" id="route"></p>
+<div class="metrics">
+<div class="control"><div class="row"><label for="price"><small id="pair"></small></label><output id="value" for="price"></output></div>
+<input id="price" type="range" step="1" min="4" max="24" value="16"><div class="row note"><span id="from"></span><span id="limit"></span><span id="to"></span></div></div>
+<div class="metric"><small>Fractional plan</small><div class="number" id="cost"></div><span class="note">Fixed edge weights</span></div>
+<div class="metric"><small>Cheapest tour</small><div class="number" id="opt"></div><span class="note">Exact solver · 15 cities</span></div>
+</div>
+<p id="status" aria-live="polite"></p>
+</section>
+<article><div><span class="label">01 &nbsp; The open problem</span><h2>How far off can the estimate be?</h2>
+<p>A salesperson must visit every city and return home. A linear program (LP) gives a lower bound by allowing fractions of roads. Can the cheapest tour ever cost more than 4⁄3 of the best fractional plan in a metric?</p>
+<p>This example costs 22 versus 18 at the threshold. Extending all three rows equally makes the ratio approach 4⁄3. The general conjecture remains open.</p></div>
+<div><span class="label">02 &nbsp; Our result</span><h2>Every shortcut has a floor.</h2>
+<p>For these three rows, count the columns between the two cities and add two. That’s the smallest price that preserves the worst gap. All cross-row distances can change together if they respect these floors, the upper bounds and the triangle inequalities.</p>
+<p>The paper proves the exact classification for arbitrary row lengths after scaling and bounds the distance to an extremal metric. In this example 27 distances can vary independently near an interior point.</p></div></article>
+<footer><span>AI-assisted preprint · December 2026</span><a href="https://github.com/ae-hackathons/three-lanes/blob/main/INDAGO.md">Local verification record</a><a href="https://arxiv.org/abs/2102.04765">Prior work by Zhong ↗</a></footer>
+</main><script src="solver.js"></script>
+<script>
+const el=id=>document.getElementById(id), price=el('price'),nameOf=i=>'ABC'[Math.floor(i/5)]+(i%5);
+let a=2,b=7,tour=false,lo=2,hi=6;
+function choose(i){
+ if(i<5)a=i;else b=i;
+ lo=2+Math.abs(a-b+5);hi=2+Math.min(a+b-5,13-a-b);
+ price.min=4*(lo-1);price.max=4*hi;price.value=4*hi;draw();
+}
+function draw(){
+ const p=Number(price.value),r=experiment(a,b,p),xy=i=>[66+132*(i%5),43+86*Math.floor(i/5)];
+ const line=(i,j,style)=>{let [x,y]=xy(i),[u,v]=xy(j);
+ return '<path d="M '+x+' '+y+(Math.abs(i-j)===10?' Q '+(x+(x<330?-85:85))+' 129 ':' L ')+u+' '+v+'" fill="none" '+style+'/>'};
+ let g='';
+ if(tour){for(let i=0;i<15;i++)g+=line(r.path[i],r.path[i+1],'stroke="#d9f58a" stroke-width="4"')}
+ else{
+ for(let i=0;i<15;i++)if(i%5!==4)g+=line(i,i+1,'stroke="#d9f58a" stroke-width="4"');
+ for(let i of [0,4])for(let [j,k] of [[0,5],[5,10],[0,10]])g+=line(i+j,i+k,'stroke="#a7d6c4" stroke-width="3" stroke-dasharray="6 5"')
+ }
+ g+=line(a,b,'stroke="#ff9262" stroke-width="5" stroke-dasharray="9 4"');
+ for(let i=0;i<15;i++){
+ let [x,y]=xy(i),active=i===a||i===b,ok=i<10&&i%5>0&&i%5<4;
+ g+='<g transform="translate('+x+' '+y+')" '+(ok?'class="city" role="button" aria-label="Select '+nameOf(i)+'" aria-pressed="'+active+'" tabindex="0" data-id="'+i+'"':'')+'><circle r="20" fill="'+(active?'#ff9262':ok?'#d9f58a':'#e7f1e5')+'"/><text y="6" text-anchor="middle" font-size="17" font-weight="bold" fill="#103e36">'+nameOf(i)+'</text></g>'
+ }
+ el('graph').innerHTML=g;
+ for(let n of document.querySelectorAll('.city')){
+  n.onclick=()=>choose(+n.dataset.id);
+  n.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();n.onclick();document.querySelector('[data-id="'+n.dataset.id+'"]').focus()}}
+ }
+ el('plan').setAttribute('aria-pressed',!tour);el('best').setAttribute('aria-pressed',tour);
+ el('pair').textContent=nameOf(a)+' ↔ '+nameOf(b)+' price';el('value').value=p/4;
+ el('cost').textContent=r.X;el('opt').textContent=r.tour;
+ el('from').textContent=lo-1;el('to').textContent=hi;el('limit').textContent='Floor '+lo;
+ el('legend').textContent=tour?'Green shows one optimal visit order. The orange shortcut is available in the distance metric.':'Solid green roads count once. Dashed end triangles count half. Orange marks the shortcut.';
+ el('route').textContent=tour?r.path.map(nameOf).join(' → '):'';
+ el('status').textContent=p<4*lo?'Below the floor. The best tour saves '+(22-r.tour)+' against the original 22. The fractional plan still costs 18. Its optimality here is untested.':(p===4*lo?'At the floor. One more step makes a cheaper tour.':'Room to cut another '+(p/4-lo)+' before reaching the floor.')+' The LP optimum is 18 and the best tour costs 22.';
+ el('breakIt').textContent=p<4*lo?'Restore the floor ↑':'Cross the threshold ↓'
+}
+el('best').onclick=()=>{tour=true;draw()};el('plan').onclick=()=>{tour=false;draw()};
+price.oninput=draw;el('breakIt').onclick=()=>{price.value=4*lo-(+price.value<4*lo?0:1);tour=true;draw()};draw();
+</script></body></html>

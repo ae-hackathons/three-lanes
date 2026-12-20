@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref,tikz}
+\definecolor{pine}{HTML}{006559}
+\hypersetup{colorlinks=true,allcolors=pine}
+\newtheorem{theorem}{Theorem}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\LP}{\mathrm{LP}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{myheadings}
+\markright{\textsf{THREE LANES \quad / \quad METRIC TRAVELING SALESMAN}}
+\begin{document}
+{\color{pine}\sffamily\bfseries MATH HACKATHON \quad / \quad RESEARCH PREPRINT \quad / \quad DECEMBER 2026}
+\begin{center}
+{\huge\bfseries Three lanes and the $4/3$ conjecture}\\[5pt]
+{\Large Which distances keep a traveling salesman instance extremal?}\\[7pt]
+Tiago de Gaspari \quad $\cdot$ \quad AI-assisted with OpenAI Codex
+\end{center}
+\textbf{Question.} How much can we change the distances in a classical hard instance of metric TSP without reducing its integrality ratio? For a fixed three-chain fractional solution we characterize every extremal metric up to scaling. Their affine dimension grows quadratically for balanced chains. We also prove a stability estimate with optimal order in the longest chain. The unrestricted $4/3$ conjecture remains open.
+
+\begin{center}
+\begin{tikzpicture}[x=1.14cm,y=.72cm]
+\foreach \y/\s in {2/A,1/B,0/C}{
+ \draw[very thick,pine] (0,\y)--(7,\y);
+ \node[left] at (-.58,\y) {$\s$};
+ \foreach \x in {0,...,7} \fill[pine] (\x,\y) circle (2.7pt);}
+\foreach \x/\d in {0/-1,7/1}{
+ \draw[dashed,thick] (\x,0)--(\x,2);
+ \draw[dashed,thick] (\x,0) .. controls +(\d*.65,.25) and +(\d*.65,-.25) .. (\x,2);}
+\draw[orange!90!black,ultra thick] (2,2)--(4,0);
+\node[fill=white,inner sep=2pt] at (3.6,1.53) {$d$};
+\end{tikzpicture}\\
+\small The LP buys each solid green edge once and each dashed edge at half weight.\\
+The orange distance is free to vary within limits, even when the LP and tour costs are fixed.
+\end{center}
+\textbf{Setting.} In the symmetric subtour LP on a complete metric graph, edge values are in $[0,1]$, degrees equal two, and every nonempty proper vertex cut has value at least two. Let $X$ consist of three disjoint rows with $m_i\ge1$ edges each, joined by half-weight triangles at their left and right ends. This is feasible. A cut splitting two rows or crossing two edges of a row has value at least two. A single row crossing forces at least one split triangle, and separating whole rows splits both triangles.
+
+Write $h_i=1/m_i$ and label row $i$ by $0,h_i,\ldots,1$. Define $L,U$ within rows by $|x-y|$ and across distinct rows $i,j$ by
+\[
+ L=h_i+h_j+|x-y|,\qquad U=h_i+h_j+\min(x+y,2-x-y).
+\]
+Here $L$ is a line distance plus a star distance on the row labels. $U$ is the shortest-path metric of the support of $X$ with row steps $h_i$ and triangle edges $h_i+h_j$. Indeed a path changing rows must reach an end, and intermediate rows cannot reduce the toll or horizontal travel.
+
+\begin{theorem}\label{main}
+Assume $X$ is LP-optimal. Put $D_0=3+2\sum_i h_i$. Then
+$\OPT/\LP\le1+1/D_0$. Equality holds precisely when, after common positive scaling, $L\le d\le U$ entrywise. Conversely every metric in this interval makes $X$ optimal. With scale fixed, this set has affine dimension $\sum_{i<j}(m_i-1)(m_j-1)$.
+\end{theorem}
+\textbf{Prior work.} The ratio bound and both examples are known [1,2]. Our focus is the converse for all distances, the dimension and quantitative stability. Cook, Hougardy and Petrich [3] report the conjectured optimal extreme-point pattern through 16 cities. Their computation concerns LP vertices. Here we vary the objective metric for fixed $X$. We make no claim of priority.
+
+\newpage
+\section*{1 \quad Forcing every distance}
+Write $D=d\cdot X$. We may assume $\OPT>D$ and rescale so $\OPT-D=1$. In each end triangle express each edge $ij$ as the sum of two arm lengths, $a_i+a_j$ on the left and $b_i+b_j$ on the right. For example $2a_i=d_{ij}+d_{ik}-d_{jk}$ on the left. The arms are nonnegative by the triangle inequality. Write $s_i$ for the total cost along row $i$. Thus $D=\sum_i(s_i+a_i+b_i)$.
+
+\textbf{Three walks per row.} Every closed spanning walk can be shortcut to a tour. Use two rows once each, in opposite directions. At the left connect them via the left endpoint of the third row $i$, walking out and back along all of $i$ during this visit. Connect the right ends directly. Relative to $D$ this costs $s_i+a_i-b_i$ extra. Reverse left and right for a second bound. Finally route both connections via the respective ends of $i$, making doubled excursions covering $i$ except for a chosen step of weight $w$. This adds $s_i+a_i+b_i-2w$. Hence
+\[
+ s_i\ge1+|a_i-b_i|,\quad
+ \delta_i:=s_i+a_i+b_i-1-2h_i\ge 2(\max w-h_i)\ge2h_i(s_i-1)\ge0 .
+\]
+Consequently $D=D_0+\sum_i\delta_i$, proving the ratio bound [2]. Equality forces $s_i=1$, every step equal to $h_i$, and $a_i=b_i=h_i$. This fixes the support and gives $d\le U$. Any shorter same-row chord would shorten the first walk by replacing part of its return trip while retaining every vertex. Thus each row is isometric.
+
+\textbf{Cross-row certificate.} Let $A,B,C$ be the rows with steps $a,b,c$ respectively, and consider $A(x)$ and $B(y)$ with $x\le y$. The following walk starts at $B(y)$ and ends at $A(x)$.
+\begin{enumerate}
+\item Follow $B$ to 0. If $x>0$, visit $A(0)$, walk to $A(x-a)$ and back to $A(0)$, then go to $C(0)$. If $x=0$, go directly to $C(0)$.
+\item Follow all of $C$ to 1. If $y<1$, visit $B(1)$, walk to $B(y+b)$ and back to $B(1)$, then go to $A(1)$. If $y=1$, go directly to $A(1)$.
+\item Follow $A$ down to $x$. Close with the proposed cross edge.
+\end{enumerate}
+Every city occurs. The left connection costs $b+c+2x$ and the right one $c+a+2(1-y)$, including both endpoint cases. Before closing, the total is
+\[
+ y+(b+c+2x)+1+(c+a+2(1-y))+(1-x)=4+a+b+2c+x-y .
+\]
+The walk must cost at least $D_0+1$. Thus the closing edge costs at least $a+b+y-x$. Exchanging labels handles the opposite order. This proves the necessary lower envelope.
+
+\textbf{A consequence.} No Euclidean metric attains equality here, in any dimension. The distance from $A(0)$ to $B(1)$ equals $1+a+b$, so both $A(1)$ and $B(0)$ lie on the same straight segment between these points. Their mutual distance would be $|1-a-b|$, whereas the other diagonal also requires $1+a+b$.
+
+\newpage
+\section*{2 \quad Why all allowed changes work together}
+We give a direct argument at $L$ for the costs in [2]. Each same-row edge on row $i$ costs at least $h_i$. For any feasible LP solution let $v_i$ be the mass leaving row $i$. Its internal mass is $m_i+1-v_i/2$ by degrees. Each cross edge pays both row tolls. Thus the cost is at least
+\[
+ \sum_i h_i(m_i+1-v_i/2+v_i)\ge D_0
+\]
+because $v_i\ge2$. The support of $X$ has the same cost $D_0$ throughout the interval.
+
+For a tour let $H$ be total horizontal travel, the sum of $|x-y|$ over all edges. Its cost at $L$ is $H+\sum_i h_i v_i$. Call a gap between consecutive vertices of a row uncovered if no same-row tour edge crosses it. Row $i$ has at most $v_i/2-1$ such gaps. Indeed deleting cross edges leaves $v_i/2$ path components there, including isolated vertices. Each uncovered gap separates consecutive blocks of vertices with no component shared across the gap.
+
+At a vertical cut away from the finitely many coordinates, let $u$ count rows uncovered there. At least $3-u$ edges cross. Their number is even and at least two since both sides contain cities. Thus at least $4-2u$ edges cross. Integrating over $[0,1]$, or summing over the common subdivision, gives
+\[
+ H\ge4-2\sum_i h_i(v_i/2-1).
+\]
+Adding the tolls gives $D_0+1$. This lower bound persists under every simultaneous increase to $d\ge L$, and the spanning walks on page 2 attain it on the unchanged support. This proves sufficiency.
+
+\textbf{Dimension.} Only cross pairs with both points interior have distinct lower and upper bounds. To show that all these coordinates can move independently in a small neighborhood, set their horizontal cost to
+\[
+ f(x,y)=x(1-y)+y(1-x)
+\]
+on cross pairs and keep row tolls. This agrees with both bounds at the ends. In the interior $f$ lies strictly between the two horizontal bounds, since for $x\le y$ its excess over $y-x$ is $2x(1-y)$ and the two upper slacks are $2xy$ and $2(1-x)(1-y)$.
+
+For three different rows the horizontal triangle inequality follows by taking expected distances between three independent Bernoulli variables of means $x,y,z$. Tolls give strict slack. For two rows the same-row side is strictly shorter than the two cross sides together by the lower envelope and positive tolls. The two remaining inequalities follow since $f$ is 1-Lipschitz in either argument, strictly so when the fixed argument is interior. Consequently every triangle involving a free coordinate and three distinct cities is strict. There are only finitely many constraints, proving the asserted dimension.
+
+\textbf{Example.} With 15 cities, $m_i=4$ throughout. Scale by four. The LP costs 18, the tour costs 22, and the distance between two middle cities can vary from 2 to 6. Convex interpolation realizes every intermediate value. In total there are 27 locally independent parameters.
+
+\newpage
+\section*{3 \quad Stability and its necessary dependence on size}
+\begin{theorem}
+In the normalization $\OPT-D=1$, put $\sigma=D-D_0$ and $M=\max_i m_i$. The sup distance from $d$ to the set of extremal metrics in Theorem~\ref{main} at fixed scale is at most $15M\sigma$. For every $M\ge3$ it can be at least $M\sigma/2$ with arbitrarily small positive $\sigma$.
+\end{theorem}
+\textbf{Proof of the estimate.} Each step exceeds $h_i$ by at most $\delta_i/2$ and the total row deviation is nonnegative. Thus $\sum_w |w-h_i|\le m_i\delta_i$. Also $s_i-1\le m_i\delta_i/2$, $|a_i-b_i|\le s_i-1$ and $a_i+b_i-2h_i=\delta_i-(s_i-1)$. Hence $|a_i-h_i|+|b_i-h_i|\le(m_i+1)\delta_i$. Summed over the three rows, total absolute error of steps and arms is at most $E=3M\sigma$.
+
+The cross walk before closing uses each step and arm at most twice. Comparing it with the ideal walk and using $\OPT\ge D_0+1$ yields $d\ge L-2E$ on cross pairs. For a same-row pair, replace the return subpath between the two cities in the first walk by their chord. The other edges in the walk use each step and arm at most twice, giving the same lower bound. A direct row path shows $d\le L+E$ within rows. Triangle edges also satisfy this last inequality by the arm estimate.
+
+Now give same-row and end-triangle edges weight $L$, and all remaining edges weight $\max(d,L)$. Take shortest-path distances $d'$. They are at least $L$ by its triangle inequality, at most $U$ by the support paths, and at most $d+2E$ by direct edges. In a shortest path with fewest edges no two nonconsecutive vertices can share a row, since a direct row edge costs $L$. There are at most six vertices. Each edge costs at least $d-E$ on its endpoints, so $d'\ge d-5E$. This proves the estimate and gives a constructive repair.
+
+\textbf{Sharpness in order.} Set all $m_i=m=M$, choose $0<\eta\le1/(2m)$, and take support shortest paths. Give one row total $1+\eta$ and both its arms length $p=(1+\eta)/m-\eta/2$. Give each other row total 1 and both arms $1/m$. Steps are uniform in each row. Its stretched endpoints remain $1+\eta$ apart, since crossing via another row costs at least $1+2(p+1/m)$. All support edges realize their weights. For steps this follows from shortest end-to-end paths, and for triangle edges a detour to the opposite end and back costs at least two.
+
+Expand each LP edge into a shortest support path. Every cut still has capacity at least two. On each row any two different step loads sum to at least two by cutting the internal interval between them. Summing gives total load at least $m$. Each row cut also pays for at least two equal arms. Thus $X$ is optimal and $D=D_0+2\eta/m$.
+
+\newpage
+\section*{4 \quad Closing the sharpness argument}
+Expand an optimal tour in the same way. This gives a connected spanning multigraph with even degrees. On any row the step multiplicities have common parity by the internal degrees. The cut through the three left endpoints shows that either two rows are odd or all are even.
+
+\textbf{All even.} At most one step on each row can be absent, by the interval cuts. The steps alone therefore cost at least $2(1-1/m)(3+\eta)\ge4+\eta$ for $m\ge3$. The row cuts again pay the full arm contribution, so the cost is at least $D+1$.
+
+\textbf{Two odd.} Let row $i$ be even, with total $s$, arm $q$ at each end and step $w=s/m$. The odd rows pay at least their full lengths. If every step on $i$ occurs, the extra step cost is at least $s\ge1$, as required. Otherwise one step is missing. Each of the two resulting pieces, even a singleton, must connect to its end triangle. By parity the triangle degree at each end of $i$ is positive and even. Each odd row has triangle degree at least one at each end. Thus the extra cost over $D$ is at least
+\[
+ s-2w+2q=1
+\]
+by the choice of arms. The broken-row walk of Section 1 realizes this cost. Hence $\OPT-D=1$ and $\sigma=2\eta/m$. Every normalized extremal metric has distance one between the stretched endpoints, giving error at least $\eta=m\sigma/2$. \hfill$\square$
+
+\section*{Verification and scope}
+The proofs above are self-contained. \texttt{Lanes.lean} checks the finite-sum rigidity argument from the walk inequalities, the cross-walk cost implication, the integrated parity bound from pointwise and uncovered-length hypotheses, the support estimate and the strict interval inequalities. The graph constructions, LP arguments, geometric reasoning, shortest-path repair and sharpness construction are paper proofs. The Lean lemmas do not encode the entire TSP theorem.
+
+\texttt{verify.py} uses integer-scaled subset dynamic programming for 69 model metrics and two stretched examples, and checks 1,092 closing walks. These are reproducibility checks on finite cases. Codex assisted with the derivation, writing, implementation and testing. No independent referee decision is claimed.
+
+\section*{References}
+\small
+[1] G. Benoit and S. Boyd. Finding the exact integrality gap for small traveling salesman problems. \emph{Mathematics of Operations Research} 33 (2008), 921--931.
+
+[2] X. Zhong. Lower bounds on the integrality ratio of the subtour LP for the traveling salesman problem. \emph{Discrete Applied Mathematics} 365 (2025), 109--129. \href{https://doi.org/10.1016/j.dam.2024.12.029}{Published article}. See also \href{https://arxiv.org/abs/2102.04765}{preprint}, Sections 6--7. Our $m_i$ count steps, one more than the respective inner vertex counts there.
+
+[3] W. Cook, S. Hougardy and M. Petrich. \href{https://arxiv.org/abs/2603.12995}{Extending exact integrality gap computations for the metric TSP}. arXiv:2603.12995, 2026.
+\end{document}
